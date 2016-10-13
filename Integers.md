@@ -4,7 +4,7 @@ Reads an integer of `length` bytes from the `stream` in the specified `byte-orde
 
 If `signed` is non-NIL, the number is interpreted as being in two's complement format.
 
-If the `stream` is a `bit-stream`, then the `length` doesn't have to be an integer.
+If the `stream` is a `bit-stream`, then the `length` can be a `rational` number (1/8 of a byte = 1 bit).
 
 `(write-integer number size stream &key (byte-order :little-endian) signed)`
 

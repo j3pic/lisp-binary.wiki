@@ -143,7 +143,9 @@ the contents or it doesn't depending on whether the tag's `length` field was `NI
 You can try it at the REPL: 
 
 ***`EXIF>`*** `(defparameter *stream* (open-binary #P"/path/to/some-jpeg-file.jpg"))`
+
 ***`*STREAM*`***
+
 ***`EXIF>`*** `(read-binary 'jpeg-generic-segment *stream*)`
 
     #S(JPEG-GENERIC-SEGMENT

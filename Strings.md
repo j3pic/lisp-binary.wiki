@@ -39,7 +39,7 @@ In `DEFBINARY`, the terminator is specified as an integer which must be encoded.
 size of this integer in bytes is required as an additional parameter.
 
     (defbinary has-terminated-string ()
-        (first-line "" :type (terminated-string 2 :terminator #x0d0a) :byte-order :big-endian)
+        (ends-with-crlf "" :type (terminated-string 2 :terminator #x0d0a) :byte-order :big-endian)
         (last-line "" :type (terminated-string 1)))
 
 

@@ -42,6 +42,7 @@ First, two octets for the magic number and the code:
     
 Then, depending on the value of *cc*, an integer of either 16 bits or 32 bits. If it's a 16-bit integer, it's the *length*, otherwise it's something called the *restart interval*. This can be represented in Lisp-Binary as follows:
 
+    ;; NOT THE FINAL IMPLEMENTATION
     (defbinary jpeg-generic-tag (:byte-order :big-endian)
       (magic #xff :type (magic :actual-type (unsigned-byte 8)
                                :value #xff))
@@ -76,6 +77,32 @@ we check if the `code` indicates that this tag falls into one of three categorie
 The `NULL` type is special. It indicates that the field is to be skipped entirely. It is neither read nor
 written, and the corresponding member variable is set to NIL when `READ-BINARY` creates it.
 
+It would be nice if we could separate the `length` field from the `restart-interval` tag. The `NULL` type makes this possible:
+
+    ;; STILL NOT THE FINAL IMPLEMENTATION
+    (defbinary jpeg-generic-tag (:byte-order :big-endian)
+      (magic #xff :type (magic :actual-type (unsigned-byte 8)
+                               :value #xff))
+      (code 0 :type (unsigned-byte 8))
+      (length 0 :type (eval
+                       (case code
+                         ((#xd8 #xd0 #xd1 #xd2 #xd3 #xd4 #xd5 #xd6 #xd7
+                                #xd9 #xdd)
+                          'null)
+                         (otherwise
+                          '(unsigned-byte 16)))))
+      (restart-interval nil :type (eval
+                                   (if (= code #xdd)
+                                       '(unsigned-byte 32)
+                                       'null))))
+
+Finally, it would be useful to know how many bytes into the file the tag and the
+`length` field appear. The location of the tag is useful mainly for debugging purposes,
+but we need the location of the `length` field to be able to correctly write the JPEG
+file back to disk:
+
+    ;; Final implementation. You can copy and paste this.
+
     (defbinary jpeg-generic-tag (:byte-order :big-endian)
       (offset 0 :type file-position)
       (magic #xff :type (magic :actual-type (unsigned-byte 8)
@@ -93,3 +120,4 @@ written, and the corresponding member variable is set to NIL when `READ-BINARY` 
                                    (if (= code #xdd)
                                        '(unsigned-byte 32)
                                        'null))))
+

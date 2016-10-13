@@ -40,7 +40,7 @@ First, two octets for the magic number and the code:
 
     FF cc
     
-Then, depending on the value of *cc*, an integer of either 16 bits or 32 bits. If it's a 16-bit integer, it's the *length*, otherwise it's something called the *restart interval*. This can be represented in Lisp-Binary as follows:
+Then, depending on the value of *cc*, an integer of either 16 bits or 32 bits, or nothing at all. If it's a 16-bit integer, it's the *length*, otherwise it's something called the *restart interval*. This can be represented in Lisp-Binary as follows:
 
     ;; NOT THE FINAL IMPLEMENTATION
     (defbinary jpeg-generic-tag (:byte-order :big-endian)

@@ -435,17 +435,17 @@ The resulting file would produce the following confusing hex dump:
         51 34 62
     
 What is that 5 from the middle doing at the very beginning?!?! Since 0x5 is
-      the second-least-significant nibble in the structure, it appears in the
-      most significant nibble of the least significant byte. 
+the second-least-significant nibble in the structure, it appears in the
+most significant nibble of the least significant byte. 
     
-      Reading the above as a little-endian, 24-bit unsigned integer gives the
-      integer #x623451, which is what you should have been expecting, since
-      C is the most significant field, and its value is 6.
+Reading the above as a little-endian, 24-bit unsigned integer gives the
+integer `#x623451`, which is what you should have been expecting, since
+`C` is the most significant field, and its value is 6.
     
-      You can also specify the above format using the BIT-FIELD type. But then you
-      have to account for the fact that in a BIT-FIELD type description, you always
-      describe the most significant bits first, no matter what. So the variables
-      and their corresponding types have to be reversed:
+You can also specify the above format using the `BIT-FIELD` type. But then you
+have to account for the fact that in a `BIT-FIELD` type description, you always
+describe the most significant bits first, no matter what. So the variables
+and their corresponding types have to be reversed:
     
          (defbinary toy-format/bit-field (:byte-order :little-endian)
            ((c b a) nil :type (bit-field :raw-type (unsigned-byte 24)
@@ -454,26 +454,26 @@ What is that 5 from the middle doing at the very beginning?!?! Since 0x5 is
                                                         (unsigned-byte 4)))))
     
     
-    ALIGNMENT
+#    ALIGNMENT
     
-      DEFBINARY can generate aligned structures. Alignment is calculated as an offset from the beginning of the structure
-      being defined. If a SIMPLE-ARRAY is defined with :ALIGN-ELEMENT {boundary}, then each element will be aligned to that
-      boundary. On writes, the alignment is achieved by writing NUL (0) bytes. On reads, the alignment is performed by
-      reading bytes from the stream one at a time. Alignment is always performed before reading and writing, never after.
+DEFBINARY can generate aligned structures. Alignment is calculated as an offset from the beginning of the structure
+being defined. If a SIMPLE-ARRAY is defined with :ALIGN-ELEMENT {boundary}, then each element will be aligned to that
+boundary. On writes, the alignment is achieved by writing NUL (0) bytes. On reads, the alignment is performed by
+reading bytes from the stream one at a time. Alignment is always performed before reading and writing, never after.
     
-    MANUAL ALIGNMENT
+#    MANUAL ALIGNMENT
     
-        If the &KEY argument :BYTE-COUNT-NAME is specified, then the name given will be bound as a variable whose value is the number of bytes read or
-        written so far. This binding is visible in forms that are evaluated at runtime, such as array-length specifiers and EVAL type
+If the `&KEY` argument `:BYTE-COUNT-NAME` is specified, then the name given will be bound as a variable whose value is the number of bytes read or
+written so far. This binding is visible in forms that are evaluated at runtime, such as array-length specifiers and `EVAL` type
         specifiers. 
     
-    FLOATING-POINT NUMBERS
+#    FLOATING-POINT NUMBERS
     
-       DEFBINARY can read IEEE floats ranging from half-precision up to octuple precision. Double-precision and below are
-       represented in memory by hardware floats, while larger-precision floats are decoded into RATIONALs.
+`DEFBINARY` can read IEEE floats ranging from half-precision up to octuple precision. Double-precision and below are
+represented in memory by hardware floats, while larger-precision floats are decoded into `RATIONAL`s.
     
-       Furthermore, single and double-precision floats are decoded from their byte representation by using CFFI, which
-       lets the hardware do the work on those systems that have FPUs (such as x86/AMD machines).
+Furthermore, single and double-precision floats are decoded from their byte representation by using CFFI, which
+lets the hardware do the work on those systems that have FPUs (such as x86/AMD machines).
     
-       All other types of floating-point number are encoded and decoded using arithmetic.      
+All other types of floating-point number are encoded and decoded using arithmetic.      
        

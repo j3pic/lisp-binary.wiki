@@ -57,7 +57,9 @@ Then, depending on the value of *cc*, an integer of either 16 bits or 32 bits. I
                          (otherwise
                           '(unsigned-byte 16))))))
 
-The `magic` value uses the `magic` type:
+This generates a `(defstruct jpeg-generic-tag ...)` form, along with implementations of the methods `READ-BINARY` and `WRITE-BINARY`. These methods read or write their struct sequentially, in this case starting with the `magic` field.
+
+The `magic` field uses the `magic` type:
 
     (magic :actual-type (unsigned-byte 8)
            :value #xff)
@@ -99,7 +101,9 @@ It would be nice if we could separate the `length` field from the `restart-inter
 Finally, it would be useful to know how many bytes into the file the tag and the
 `length` field appear. The location of the tag is useful mainly for debugging purposes,
 but we need the location of the `length` field to be able to correctly write the JPEG
-file back to disk:
+file back to disk.
+
+The `FILE-POSITION` type is another special type that doesn't read or write anything to/from disk. Instead, the reader/writer takes the current file position using `CL:FILE-POSITION` and puts it into the member variable. A `FILE-POSITION` field acts like an invisible tag.
 
     ;; Final implementation. You can copy and paste this.
 
@@ -120,4 +124,3 @@ file back to disk:
                                    (if (= code #xdd)
                                        '(unsigned-byte 32)
                                        'null))))
-

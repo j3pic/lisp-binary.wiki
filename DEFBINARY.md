@@ -125,8 +125,8 @@ to do I/O with the struct.
     
 The same obscure fact applies anywhere the library accepts a size in bytes.*
     
-* `(COUNTED-STRING count-size-in-bytes &key (EXTERNAL-FORMAT :latin1))`
-* `(COUNTED-BUFFER count-size-in-bytes)`
+* `(`[COUNTED-STRING](https://github.com/heegaiximephoomeeghahyaiseekh/lisp-binary/wiki/Strings#counted-strings-pascal-style)` count-size-in-bytes &key (EXTERNAL-FORMAT :latin1))`
+* `(`[COUNTED-BUFFER](https://github.com/heegaiximephoomeeghahyaiseekh/lisp-binary/wiki/Strings#counted-strings-pascal-style)` count-size-in-bytes)`
     
 These are like `COUNTED-ARRAYS`, but their elements are one byte long. Furthermore, a
 `COUNTED-STRING` will be encoded or decoded into a Lisp string according to its `EXTERNAL-FORMAT`.

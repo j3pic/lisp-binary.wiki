@@ -124,3 +124,71 @@ The `FILE-POSITION` type is another special type that doesn't read or write anyt
                                    (if (= code #xdd)
                                        '(unsigned-byte 32)
                                        'null))))
+
+## Reading a JPEG Segment
+
+The simplest possible way to describe a JPEG segment is as follows:
+
+    ;; NOT THE FINAL IMPLEMENTATION
+    (defbinary jpeg-generic-segment (:byte-order :big-endian)
+      (tag nil :type jpeg-generic-tag)
+      (contents nil :type (eval
+                           (cond ((null (slot-value tag 'length))
+                                  'null)
+                                 (t `(simple-array (unsigned-byte 8) (,(- (slot-value tag 'length) 2))))))))
+
+The above first reads a `jpeg-generic-tag` (defined above), then it either reads
+the contents or it doesn't depending on whether the tag's `length` field was `NIL`.
+
+You can try it at the REPL: 
+
+***`EXIF>`*** `(defparameter *stream* (open-binary #P"/path/to/some-jpeg-file.jpg"))`
+***`*STREAM*`***
+***`EXIF>`*** `(read-binary 'jpeg-generic-segment *stream*)`
+
+    #S(JPEG-GENERIC-SEGMENT
+       :TAG #S(JPEG-GENERIC-TAG
+               :OFFSET 0
+               :MAGIC 255
+               :CODE 216
+               :LENGTH-OFFSET 2
+               :LENGTH NIL
+               :RESTART-INTERVAL NIL)
+       :CONTENTS NIL)
+    2
+***`EXIF>`*** `(file-position *stream* 0)` *;; Go back to the beginning*
+
+Calling `read-binary` repeatedly will give you each successive segment in the file, until you get to a certain point, and then you'll get a `BAD-MAGIC-VALUE` error.
+
+The `CODE` value above tells us which segment contains the EXIF data. It will be one of the segments that has a `CODE` of 225, which indicates a JPEG "APP1" segment.
+
+We'll need to parse this segment, but any other segment can just be read as a bunch of bytes, since we don't care
+what's in them.
+
+*TODO: pull in JPEG-APP1-BODY*
+
+    (defbinary jpeg-generic-segment (:byte-order :big-endian)
+      (tag nil :type jpeg-generic-tag)
+      (contents nil :type (eval
+                           (cond ((= (slot-value tag 'code) 225)
+                                  'jpeg-app1-body)
+                                 ((null (slot-value tag 'length))
+                                  'null)
+                                 (t `(simple-array (unsigned-byte 8) (,(- (slot-value tag 'length) 2)))))))
+      (file-positioner nil :type (custom :reader
+                                         (lambda (stream)
+                                           (values
+                                            (and (not (jpeg-tag-no-length-p tag))
+                                                 (file-position stream
+                                                                (+ (slot-value tag 'length-offset)
+                                                                   (slot-value tag 'length))))
+                                            0))
+                                         :writer
+                                         (lambda (obj stream)
+                                           (declare (ignore obj))
+                                             (if (jpeg-tag-no-length-p tag)
+                                                 (let ((end-position (file-position stream)))
+                                                   (with-file-position ((slot-value tag 'length-offset) stream)
+                                                     (write-integer (- end-position (slot-value tag 'length-offset))
+                                                                    2 stream :byte-order :big-endian)))
+                                                 0)))))

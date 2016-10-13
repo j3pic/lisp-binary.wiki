@@ -8,9 +8,88 @@ The code shown here actually parses EXIF, so you could adapt it to merely alter 
 
 Since EXIF data in JPEG files is found in an embedded TIFF file, you will also be writing a TIFF reader/writer.
 
-This tutorial assumes you are already familiar with Common Lisp, and that you already have [Quicklisp](https://www.quicklisp.org/) set up.
+This tutorial assumes you are already familiar with Common Lisp, and that you already have [Quicklisp](https://www.quicklisp.org/), EMACS, and SLIME set up.
 
-# Loading LISP-BINARY
+# Setting up the REPL
+
+At the REPL prompt:
 
 ***`CL-USER>`*** `(ql:quickload :lisp-binary)`
 
+Then, create a package for the project in the source buffer (exif.lisp):
+
+    (defpackage :exif
+         (:use :common-lisp :lisp-binary :lisp-binary-utils))
+    (in-package :exif)
+
+Finally, command the REPL to go into the new package:
+
+***`CL-USER>`*** `(in-package :exif)`
+***`EXIF>`***
+
+# A minimal JPEG reader
+
+To get at the EXIF data, you don't need to implement the whole [JPEG specification](https://www.w3.org/Graphics/JPEG/jfif3.pdf). All you
+need is to get the first few "segments", as they call them, until you get to the one
+with the EXIF data. Then you can read the rest of the file as just a byte array.
+
+Each segment of a JPEG file begins with a tag that identifies what kind of segment it is.
+The segment has the following format:
+
+First, two octets for the magic number and the code:
+
+    FF cc
+    
+Then, depending on the value of *cc*, an integer of either 16 bits or 32 bits. If it's a 16-bit integer, it's the *length*, otherwise it's something called the *restart interval*. This can be represented in Lisp-Binary as follows:
+
+    (defbinary jpeg-generic-tag (:byte-order :big-endian)
+      (magic #xff :type (magic :actual-type (unsigned-byte 8)
+                               :value #xff))
+      (code 0 :type (unsigned-byte 8))
+      (length-or-restart-interval
+              0 :type (eval
+                       (case code
+                         (#xdd '(unsigned-byte 32))
+                         ((#xd8 #xd0 #xd1 #xd2 #xd3 #xd4 #xd5 #xd6 #xd7
+                                #xd9)
+                          'null)
+                         (otherwise
+                          '(unsigned-byte 16))))))
+
+The `magic` value uses the `magic` type:
+
+    (magic :actual-type (unsigned-byte 8)
+           :value #xff)
+
+What that does is tell Lisp-Binary to read an `(unsigned-byte 8)` (eg, an octet) and raise a condition
+of type `LISP-BINARY:BAD-MAGIC-VALUE` if the value is not `equal` to FF hex (255 decimal). In the event that this condition is raised, the restart `CONTINUE` will be defined so that you can ignore it, although I've found that when this exception gets thrown, it's a sign that the file isn't being read correctly.
+
+The `code` field is just an uninteresting byte, and then we have the `length-or-restart-interval` field. For its `:type`, it has what looks like an `eval` statement, but if you look carefully, you'll see that the argument is not quoted. 
+
+The `eval` here is not the Lisp function `eval`, but the EVAL Type Specifier. The expression given as an argument will be evaluated every time a `jpeg-generic-tag` is read, and must create the name of the type that needs to be read. After the type is determined, then `READ-BINARY` will read that type, and `WRITE-BINARY` will write it. In this particular case,
+we check if the `code` indicates that this tag falls into one of three categories:
+
+1. The tag requires the 32-bit *restart interval* instead of a 16-bit length
+2. The tag has no trailing integer at all (ie, has a `NULL` type).
+3. The tag has a 16-bit length.
+
+The `NULL` type is special. It indicates that the field is to be skipped entirely. It is neither read nor
+written, and the corresponding member variable is set to NIL when `READ-BINARY` creates it.
+
+    (defbinary jpeg-generic-tag (:byte-order :big-endian)
+      (offset 0 :type file-position)
+      (magic #xff :type (magic :actual-type (unsigned-byte 8)
+                               :value #xff))
+      (code 0 :type (unsigned-byte 8))
+      (length-offset 0 :type file-position)
+      (length 0 :type (eval
+                       (case code
+                         ((#xd8 #xd0 #xd1 #xd2 #xd3 #xd4 #xd5 #xd6 #xd7
+                                #xd9 #xdd)
+                          'null)
+                         (otherwise
+                          '(unsigned-byte 16)))))
+      (restart-interval nil :type (eval
+                                   (if (= code #xdd)
+                                       '(unsigned-byte 32)
+                                       'null))))

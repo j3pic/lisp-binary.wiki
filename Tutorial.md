@@ -144,7 +144,7 @@ You can try it at the REPL:
 
 ***`EXIF>`*** `(defparameter *stream* (open-binary #P"/path/to/some-jpeg-file.jpg"))`
 
-***`*STREAM*`***
+    *STREAM*
 
 ***`EXIF>`*** `(read-binary 'jpeg-generic-segment *stream*)`
 

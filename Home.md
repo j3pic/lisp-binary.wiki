@@ -61,7 +61,7 @@ The WRITE-BINARY method is called like this:
 be used when reading, writing, or sending over a network. It is defined on a struct-wide
 basis, and can be overridden on a per-slot basis.
     
-`:EXPORT determines whether the struct name, slot names, and generators will be exported
+`:EXPORT` determines whether the struct name, slot names, and generators will be exported
     from the current package.
     
 ---

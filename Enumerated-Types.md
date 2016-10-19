@@ -14,11 +14,11 @@ Example:
 
 Reading:
 
-    (read-enum 'speed stream)
+    (read-binary-type 'speed stream)
 
 Writing:
 
-    (write-enum 'speed 'ridiculous-speed stream)
+    (write-binary-type 'speed 'ridiculous-speed stream)
 
 In `DEFBINARY`:
 

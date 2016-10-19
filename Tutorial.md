@@ -168,9 +168,16 @@ The `CODE` value above indicates which segment contains the EXIF data. It will b
 We'll need to parse this segment, but any other segment can just be read as a bunch of bytes, since we don't care
 what's in them.
 
-## Reading 
+## Reading the "APP1" segment
 
-*TODO: pull in JPEG-APP1-BODY*
+    (defvar *exif-header* #x457869660000)
+
+    (defbinary jpeg-app1-body (:byte-order :big-endian)
+      (exif-header 0 :type (unsigned-byte 48))
+      (body nil :type (eval (if (= exif-header *exif-header*)
+                                'tiff
+                                'null))))
+
 
     (defbinary jpeg-generic-segment (:byte-order :big-endian)
       (file-position 0 :type file-position)

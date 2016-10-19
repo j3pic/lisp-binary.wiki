@@ -1,16 +1,18 @@
-# An EXIF Scrubber for JPEG Files.
+# Using LISP-BINARY to Edit or Remove EXIF Data in JPEG Files
 
 [Full Source Code](https://github.com/heegaiximephoomeeghahyaiseekh/lisp-binary/blob/master/exif.lisp)
 
 This tutorial is intended to show you how to use LISP-BINARY to build a program to remove EXIF metadata from JPEG files. EXIF metadata can contain various compromising pieces of information, such as the GPS coordinates where the picture was taken, and the make/model of the camera (or phone).
 
-The code shown here actually parses EXIF, so you could adapt it to merely alter the metadata instead of removing it.
+The code shown here actually parses EXIF, so you could adapt it to alter the metadata instead of removing it.
 
 Since EXIF data in JPEG files is found in an embedded TIFF file, you will also be writing a TIFF reader/writer.
 
+The program doesn't attempt to deal with the actual pixel data, except by copying it byte for byte to the output file.
+
 This tutorial assumes you are already familiar with Common Lisp, and that you already have [Quicklisp](https://www.quicklisp.org/), EMACS, and SLIME set up.
 
-# Setting up the REPL
+# Initializing the REPL
 
 At the REPL prompt:
 
@@ -51,12 +53,12 @@ Then, depending on the value of *cc*, an integer of either 16 bits or 32 bits, o
       (length-or-restart-interval
               0 :type (eval
                        (case code
-                         (#xdd '(unsigned-byte 32))
+                         (#xdd '(unsigned-byte 32)) ;; It's either a restart interval,
                          ((#xd8 #xd0 #xd1 #xd2 #xd3 #xd4 #xd5 #xd6 #xd7
                                 #xd9)
-                          'null)
+                          'null)                    ;; ...nothing at all,
                          (otherwise
-                          '(unsigned-byte 16))))))
+                          '(unsigned-byte 16))))))  ;; ...or a length.
 
 This generates a `(defstruct jpeg-generic-tag ...)` form, along with implementations of the methods `READ-BINARY` and `WRITE-BINARY`. These methods read or write their struct sequentially, in this case starting with the `magic` field.
 
@@ -68,7 +70,7 @@ The `magic` field uses the `magic` type:
 What that does is tell Lisp-Binary to read an `(unsigned-byte 8)` (eg, an octet) and raise a condition
 of type `LISP-BINARY:BAD-MAGIC-VALUE` if the value is not `equal` to FF hex (255 decimal). In the event that this condition is raised, the restart `CONTINUE` will be defined so that you can ignore it, although I've found that when this exception gets thrown, it's a sign that the file isn't being read correctly.
 
-The `code` field is just an uninteresting byte, and then we have the `length-or-restart-interval` field. For its `:type`, it has what looks like an `eval` statement, but if you look carefully, you'll see that the argument is not quoted. 
+The `code` field is just an uninteresting byte (LISP-BINARY will read it with `read-integer`), and then we have the `length-or-restart-interval` field. For its `:type`, it has what looks like an `eval` statement, but if you look carefully, you'll see that the argument is not quoted. 
 
 The `eval` here is not the Lisp function `eval`, but the EVAL Type Specifier. The expression given as an argument will be evaluated every time a `jpeg-generic-tag` is read, and must create the name of the type that needs to be read. After the type is determined, then `READ-BINARY` will read that type, and `WRITE-BINARY` will write it. In this particular case,
 we check if the `code` indicates that this tag falls into one of three categories:
@@ -77,8 +79,10 @@ we check if the `code` indicates that this tag falls into one of three categorie
 2. The tag has no trailing integer at all (ie, has a `NULL` type).
 3. The tag has a 16-bit length.
 
+## NULL is the no-op type
+
 The `NULL` type is special. It indicates that the field is to be skipped entirely. It is neither read nor
-written, and the corresponding member variable is set to NIL when `READ-BINARY` creates it.
+written, and the corresponding slot is set to NIL when `READ-BINARY` creates it.
 
 It would be nice if we could separate the `length` field from the `restart-interval` tag. The `NULL` type makes this possible:
 
@@ -91,7 +95,7 @@ It would be nice if we could separate the `length` field from the `restart-inter
                        (case code
                          ((#xd8 #xd0 #xd1 #xd2 #xd3 #xd4 #xd5 #xd6 #xd7
                                 #xd9 #xdd)
-                          'null)
+                          'null)    ;; Don't read it as a LENGTH if it's not a LENGTH.
                          (otherwise
                           '(unsigned-byte 16)))))
       (restart-interval nil :type (eval
@@ -141,9 +145,9 @@ The simplest possible way to describe a JPEG segment is as follows:
 The above first reads a `jpeg-generic-tag` (defined above), then it either reads
 the contents or it doesn't depending on whether the tag's `length` field was `NIL`.
 
-You can try it at the REPL: 
+You can try it at the REPL. [Here is the JPEG file I'll be using in these examples](https://github.com/heegaiximephoomeeghahyaiseekh/lisp-binary/raw/master/airfield.jpg): 
 
-***`EXIF>`*** `(defparameter *stream* (open-binary #P"/path/to/some-jpeg-file.jpg"))`
+***`EXIF>`*** `(defparameter *stream* (open-binary #P"airfield.jpg"))`
 
     *STREAM*
 

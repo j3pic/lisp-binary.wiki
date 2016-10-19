@@ -25,6 +25,7 @@ Then, create a package for the project in the source buffer (exif.lisp):
 Finally, command the REPL to go into the new package:
 
 ***`CL-USER>`*** `(in-package :exif)`
+
 ***`EXIF>`***
 
 # A minimal JPEG reader

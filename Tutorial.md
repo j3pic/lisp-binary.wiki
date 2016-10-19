@@ -160,16 +160,19 @@ You can try it at the REPL:
     2
 ***`EXIF>`*** `(file-position *stream* 0)` *;; Go back to the beginning*
 
-Calling `read-binary` repeatedly will give you each successive segment in the file, until you get to a certain point, and then you'll get a `BAD-MAGIC-VALUE` error.
+Calling `read-binary` repeatedly will give you each successive segment in the file, until you get to a certain point, and then you'll get a `BAD-MAGIC-VALUE` error. 
 
-The `CODE` value above tells us which segment contains the EXIF data. It will be one of the segments that has a `CODE` of 225, which indicates a JPEG "APP1" segment.
+The `CODE` value above indicates which segment contains the EXIF data. It will be one of the segments that has a `CODE` of 225, which indicates a JPEG "APP1" segment.
 
 We'll need to parse this segment, but any other segment can just be read as a bunch of bytes, since we don't care
 what's in them.
 
+## Reading 
+
 *TODO: pull in JPEG-APP1-BODY*
 
     (defbinary jpeg-generic-segment (:byte-order :big-endian)
+      (file-position 0 :type file-position)
       (tag nil :type jpeg-generic-tag)
       (contents nil :type (eval
                            (cond ((= (slot-value tag 'code) 225)
@@ -177,6 +180,12 @@ what's in them.
                                  ((null (slot-value tag 'length))
                                   'null)
                                  (t `(simple-array (unsigned-byte 8) (,(- (slot-value tag 'length) 2)))))))
+      (buffer nil :type (eval
+                         (if (or (and (jpeg-app1-body-p contents)
+                                      (tiff-p (slot-value contents 'body)))
+                                 (jpeg-tag-no-length-p tag))
+                             'null
+                             `(simple-array (unsigned-byte 8) (,(- (slot-value tag 'length) 8))))))
       (file-positioner nil :type (custom :reader
                                          (lambda (stream)
                                            (values
@@ -193,4 +202,4 @@ what's in them.
                                                    (with-file-position ((slot-value tag 'length-offset) stream)
                                                      (write-integer (- end-position (slot-value tag 'length-offset))
                                                                     2 stream :byte-order :big-endian)))
-                                                 0)))))
+                                               0)))))

@@ -170,6 +170,39 @@ what's in them.
 
 ## Reading the "APP1" segment
 
+# Enumerated types.
+
+If the APP1 segment is the one containing the EXIF data, then it will contain a TIFF
+header. The first thing in this header is a byte-order, for which it will be
+convenient to use an enum:
+
+    (define-enum tiff-byte-order 2 (:byte-order :little-endian)
+      (:little-endian #x4949)
+      (:big-endian #x4d4d))
+
+`define-enum` works like C's `enum` construct. You can either explicitly specify each value
+using parentheses (shown above), or leave out the parentheses, in which case the next value
+will be 1 + the previous value. Then you can read or write the enum from a file:
+
+    ;; Writes #x4949 as 16-bit little-endian.
+    (write-binary-type :little-endian 'tiff-byte-order *stream*)
+
+## The TIFF Header
+
+TIFF format cannot be handled using a static byte order like we've used for all
+the JPEG headers. `:byte-order :dynamic` tells the library that whenever the byte-order of
+something is in question, it needs to consult the `lisp-binary:*byte-order*` variable. 
+
+    (defbinary tiff (:byte-order :dynamic)
+      (byte-order 0 :type tiff-byte-order :reader (lambda (stream)
+                                                          (values
+                                                           (setf *byte-order* (read-enum 'tiff-byte-order stream))
+                                                           2)))
+      (magic 42 :type (magic :actual-type (unsigned-byte 16)
+                             :value 42))
+      (offset-ptr 0 :type file-position)
+      (first-image-file-directory-offset 0 :type (unsigned-byte 32)))
+
     (defvar *exif-header* #x457869660000)
 
     (defbinary jpeg-app1-body (:byte-order :big-endian)
@@ -177,6 +210,71 @@ what's in them.
       (body nil :type (eval (if (= exif-header *exif-header*)
                                 'tiff
                                 'null))))
+
+    (defbinary jpeg-generic-segment (:byte-order :big-endian)
+      (file-position 0 :type file-position)
+      (tag nil :type jpeg-generic-tag)
+      (contents nil :type (eval
+                           (cond ((= (slot-value tag 'code) 225)
+                                  'jpeg-app1-body)
+                                 ((null (slot-value tag 'length))
+                                  'null)
+                                 (t `(simple-array (unsigned-byte 8) (,(- (slot-value tag 'length) 2)))))))
+      (buffer nil :type (eval
+                         (if (or (and (jpeg-app1-body-p contents)
+                                      (tiff-p (slot-value contents 'body)))
+                                 (jpeg-tag-no-length-p tag))
+                             'null
+                             `(simple-array (unsigned-byte 8) (,(- (slot-value tag 'length) 8)))))))
+
+
+zzzzzzz
+
+    (defbinary tiff (:byte-order :dynamic :preserve-*byte-order* nil)
+      (tiff-base-pointer 0 :type base-pointer)
+      (byte-order 0 :type tiff-byte-order :reader (lambda (stream)
+                                                          (values
+                                                           (setf *byte-order* (read-enum 'tiff-byte-order stream))
+                                                           2)))
+      (magic 42 :type (magic :actual-type (unsigned-byte 16)
+                             :value 42))
+      (offset-ptr 0 :type file-position)
+      (first-image-file-directory-offset 0 :type (unsigned-byte 32))
+      (image-directories nil :type (custom
+                                    :reader (lambda (stream)
+                                              (let* ((next-directory nil)
+                                                     (byte-count 0)
+                                                     (directories
+                                                      (with-file-position (0 stream)
+                                                        (loop for offset = first-image-file-directory-offset
+                                                           then (slot-value next-directory 'next-directory-offset)
+                                                           until (= offset 0)
+                                                           collect (progn
+                                                                     (file-position stream (+ offset tiff-base-pointer))
+                                                                     (setf next-directory
+                                                                           (multiple-value-bind (dir bytes)
+                                                                               (read-binary 'tiff-image-file-directory stream)
+                                                                             (incf byte-count bytes)
+                                                                             dir)))))))
+                                                (values directories byte-count)))
+                                    :writer (lambda (obj stream)
+                                              (declare (ignore obj))
+                                              (force-output stream)
+                                              (let ((real-offset (file-length stream)))
+                                                (with-file-position (offset-ptr stream)
+                                                  (write-integer (- real-offset tiff-base-pointer) 4 stream :byte-order *byte-order*)
+                                                  (setf first-image-file-directory-offset (- real-offset tiff-base-pointer))
+                                                  (file-position stream real-offset)
+                                                  (loop for (dir . more-dirs) on image-directories sum
+                                                       (let ((bytes (write-binary dir stream))
+                                                             (new-eof (file-position stream)))
+                                                         (force-output stream)
+                                                         (file-position stream (- new-eof 4))
+                                                         (write-integer (if more-dirs
+                                                                            (- new-eof tiff-base-pointer)
+                                                                            0) 4 stream :byte-order *byte-order*)
+                                                         bytes)))))))
+      (tiff-region 0 :type (region-tag :base-pointer-name 'tiff-base-pointer)))
 
 
     (defbinary jpeg-generic-segment (:byte-order :big-endian)

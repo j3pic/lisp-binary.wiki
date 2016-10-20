@@ -401,6 +401,8 @@ header. Not catching these will result in infinite recursion.
     (defun ensure-non-null-pointer (pointer-value)
         (assert (/= 0 pointer-value)))
 
+# The tutorial is unfinished below this point.
+
 The final definition of `directory-entry`:
 
     (defbinary directory-entry (:byte-order :dynamic)

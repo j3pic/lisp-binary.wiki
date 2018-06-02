@@ -9,7 +9,7 @@ The `CUSTOM` type allows you to explicitly provide code to read and write a datu
 
 The `reader` is a function that accepts a [STREAM](http://www.lispworks.com/documentation/HyperSpec/Body/t_stream.htm) argument. It must return two values:
 
-1. The result of reading from the stream.
+1. The fully decoded result of reading from the stream.
 2. The number of bytes read.
 
 The `writer` is a function that accepts the lambda-list `(object stream)`, where `object` is the object to be written, and `stream` is the stream to be written to.

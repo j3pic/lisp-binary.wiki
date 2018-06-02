@@ -1,6 +1,6 @@
 ## Synopsis
 ```
-(read-binary-type '(custom &key (lisp-type t) reader writer) stream &key (byte-order :little-endian) align element-align)
+(read-binary-type '(custom &key (lisp-type t) reader writer) stream) align element-align)
 ```
 
 ## Description

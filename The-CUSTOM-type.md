@@ -1,4 +1,9 @@
-`(read-binary-type '(custom &key (lisp-type t) reader writer) stream &key (byte-order :little-endian) align element-align)`
+## Synopsis
+```
+(read-binary-type '(custom &key (lisp-type t) reader writer) stream &key (byte-order :little-endian) align element-align)
+```
+
+## Description
 
 The `CUSTOM` type allows you to explicitly provide code to read and write a datum, and also to optionally declare what Lisp type the resulting value will be.
 

@@ -1,0 +1,36 @@
+## Synopsis
+
+```
+(read-binary-type 'half-float stream)
+(read-binary-type 'single-float stream)
+(read-binary-type 'double-float stream)
+(read-binary-type 'quadruple-float stream)
+(read-binary-type 'octuple-float stream)
+```
+
+## Description
+
+LISP-BINARY can read and write 32-bit single-precision and 64-bit double-precision IEEE 754 floating point
+formats, in addition to three varieties of IEEE 754 that are not directly supported by x86 hardware.
+
+In the case of single and double-precision numbers on x86 hardware, LISP-BINARY reads them by putting their bit patterns in memory and then having the hardware interpret them. 
+
+In the case of non-hardware-supported floating-point formats (including single and double-precision on non-x86 hardware), LISP-BINARY decodes the bit patterns into RATIONAL numbers using arithmetic. This is much slower than the hardware route, but preserves the full precision of quad and octo floating point numbers.
+
+## Infinities
+
+The ANSI Common Lisp standard does not require implementations to support floating-point infinities. As a result, some implementations support them just as well as any other programming language, while others don't provide a way to represent infinity at all. 
+
+On SBCL and CCL, infinity is represented by the implementation's built-in infinity value. These are exported from LISP-BINARY as `LISP-BINARY:+INF` and `LISP-BINARY:-INF`.
+
+In other implementations, `LISP-BINARY:+INF` has the value `:+INF` and `LISP-BINARY:-INF` has the value `:-INF`.
+
+The function `LISP-BINARY:INFINITYP` can portable determine if a given value is `LISP-BINARY:+INF` or `LISP-BINARY:-INF`, including the ability to distinguish positive from negative infinity (via the second return value).
+
+## NaNs
+
+Some Lisp implementations can represent "quiet" NaNs. I haven't seen one that can create a "signalling" NaN without crashing. In SBCL and CCL, `LISP-BINARY:QUIET-NAN` is an actual floating-point NaN, while on other platforms, it has the value `:QUIET-NAN`.
+
+The value `LISP-BINARY:SIGNALLING-NAN` is `:SIGNALLING-NAN` on all current platforms. If you want to attempt to create a real signalling NaN, try adding `:FLOAT-SIGNALLING-NAN` to `*FEATURES*` before loading the library.
+
+The function `LISP-BINARY:NANP` determines if its argument is a NaN in a portable way.

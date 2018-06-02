@@ -25,7 +25,7 @@ On SBCL and CCL, infinity is represented by the implementation's built-in infini
 
 In other implementations, `LISP-BINARY:+INF` has the value `:+INF` and `LISP-BINARY:-INF` has the value `:-INF`.
 
-The function `LISP-BINARY:INFINITYP` can portable determine if a given value is `LISP-BINARY:+INF` or `LISP-BINARY:-INF`, including the ability to distinguish positive from negative infinity (via the second return value).
+The function `LISP-BINARY:INFINITYP` can portably determine if a given value is `LISP-BINARY:+INF` or `LISP-BINARY:-INF`, including the ability to distinguish positive from negative infinity (via the second return value).
 
 ## NaNs
 

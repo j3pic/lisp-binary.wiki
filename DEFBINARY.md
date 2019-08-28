@@ -9,7 +9,12 @@ Lambda-list:
 # Documentation
 
 Defines a struct that represents binary data, and also generates readers and writers.
-    
+
+The syntax is analogous to Common Lisp's `DEFSTRUCT` form, with a list of slots
+that have default values and types. Unlike `DEFSTRUCT`, all slots must be
+given types. The types are what the library uses to generate code to read
+the structure.
+
 Example:
     
        (defbinary simple-binary (:export t
@@ -51,7 +56,7 @@ object for you. It can be invoked like this:
     
         (read-binary 'simple-binary stream)
 
-The WRITE-BINARY method is called like this:
+The `WRITE-BINARY` method is called like this:
     
         (write-binary object stream)
 

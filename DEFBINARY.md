@@ -71,14 +71,14 @@ basis, and can be overridden on a per-slot basis.
     
 Out of the Common Lisp types, DEFBINARY knows how to read:
     
-* `(UNSIGNED-BYTE n)` and `(SIGNED-BYTE n)`, where `N` is the number of bits.
-Since these types are used so frequently in DEFBINARY structs, there is a shorthand
-for them: You can simply use the number of bits as the type. Positive for unsigned,
+* `(UNSIGNED-BYTE n)` and `(SIGNED-BYTE n &KEY (SIGNED-REPRESENTATION :TWOS-COMPLEMENT))`, 
+where `N` is the number of bits. Since these types are used so frequently in DEFBINARY structs,
+there is a shorthand for them: You can simply use the number of bits as the type. Positive for unsigned,
 and negative for signed. Example:
     
                 (defbinary foobar ()
                   (x 0 :type 16)  ;; 16-bit unsigned
-                  (y 1 :type -16)) ;; 16-bit signed
+                  (y 1 :type -16)) ;; 16-bit signed, two's complement.
    
 * `float`, `short-float`, `half-float`, `single-float`, `double-float`, `quadruple-float`,
 and `octuple-float`.

@@ -11,6 +11,6 @@ The `expression` must evaluate to a type expression, such as `(simple-array (ter
 
 This type will then be used to decide how to read the datum. Lisp-Binary accomplishes this by:
 
-1. Generating the code that would have gone into the `READ-BINARY` or `WRITE-BINARY` method at runtime.
+1. Generating the code that would have gone into the `READ-BINARY` or `WRITE-BINARY` method at runtime instead of compile time.
 2. If in the context of a `DEFBINARY` form, a `LET` form is generated with bindings for all the slots whose values are known, and the generated code is put inside this `LET` form.
 3. The resulting code is passed to `EVAL` to perform the actual read or write.

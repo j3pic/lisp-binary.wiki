@@ -7,4 +7,10 @@ The `EVAL` Type Specifier makes it possible to defer the decision of what type a
 
 If it's used outside of a `DEFBINARY` definition, then the `expression` will be evaluated using `EVAL` in the default environment used by `EVAL`.
 
-The `expression` must evaluate to a type expression, such as `(simple-array (terminated-string 1) 12)`. This type will then be used to decide how to read the datum.
+The `expression` must evaluate to a type expression, such as `(simple-array (terminated-string 1) 12)`.
+
+This type will then be used to decide how to read the datum. Lisp-Binary accomplishes this by:
+
+1. Generating the code that would have gone into the `READ-BINARY` or `WRITE-BINARY` method at runtime.
+2. If in the context of a `DEFBINARY` form, a `LET` form is generated with bindings for all the slots whose values are known, and the generated code is put inside this `LET` form.
+3. The resulting code is passed to `EVAL` to perform the actual read or write.

@@ -10,8 +10,14 @@ Common Lisp type specifiers.
 
 ## The types
    
-### `(UNSIGNED-BYTE n)` and `(SIGNED-BYTE n &KEY (SIGNED-REPRESENTATION :TWOS-COMPLEMENT))`, 
-where `N` is the number of bits. Since these types are used so frequently in DEFBINARY structs,
+### UNSIGNED-BYTE and SIGNED-BYTE
+
+Synopsis:
+
+    (UNSIGNED-BYTE n)
+    (SIGNED-BYTE n &KEY (SIGNED-REPRESENTATION :TWOS-COMPLEMENT)) 
+
+`N` is the number of bits. Since these types are used so frequently in DEFBINARY structs,
 there is a shorthand for them: You can simply use the number of bits as the type. Positive for unsigned,
 and negative for signed. Example:
     
@@ -19,8 +25,17 @@ and negative for signed. Example:
                   (x 0 :type 16)  ;; 16-bit unsigned
                   (y 1 :type -16)) ;; 16-bit signed, two's complement.
    
-### `float`, `short-float`, `half-float`, `single-float`, `double-float`, `quadruple-float`,
-and `octuple-float`.
+### Floating-point
+
+Synopsis
+
+    float
+    short-float
+    half-float
+    single-float
+    double-float
+    quadruple-float
+    octuple-float
 
 `FLOAT` and `SINGLE-FLOAT` are treated as IEEE Single Precision,
 `DOUBLE-FLOAT` is treated as IEEE Double Precision, while the others are read
@@ -29,8 +44,12 @@ in as IEEE Half Precision, Quadruple Precision, etc.
 `HALF-FLOAT` is represented in memory by `CL:SINGLE-FLOAT`, while floats larger than
 Double Precision are decoded into `CL:RATIONAL` numbers to preserve their
 precision (they are encoded in their proper format on writing).
+
+### SIMPLE-ARRAY
+
+Synopsis:
     
-###  `(SIMPLE-ARRAY element-type (size))`
+    (SIMPLE-ARRAY element-type (size))
     
 Example:
     
@@ -45,7 +64,11 @@ previous members of the struct are bound to their names. In the example above,
 Lisp-Binary will first read the `size` slot, and then it'll use that value as
 the length of the `arr` array.
    
-### `(COUNTED-ARRAY count-size-in-bytes element-type)`
+### COUNTED-ARRAY
+
+Synopsis:
+
+    (COUNTED-ARRAY count-size-in-bytes element-type)
     
 This is a `SIMPLE-ARRAY` preceded by an integer specifying how many
 elements are in it. The `SIMPLE-ARRAY` example above could be rewritten to use
@@ -53,10 +76,14 @@ a `COUNTED-ARRAY` instead, like this:
     
                (defbinary foobar ()
                    (arr #() :type (counted-array 2 (unsigned-byte 8))))
-       
-### `(`[COUNTED-STRING](https://github.com/heegaiximephoomeeghahyaiseekh/lisp-binary/wiki/Strings#counted-strings-pascal-style)` count-size-in-bytes &key (EXTERNAL-FORMAT :latin1))`
-### `(`[COUNTED-BUFFER](https://github.com/heegaiximephoomeeghahyaiseekh/lisp-binary/wiki/Strings#counted-strings-pascal-style)` count-size-in-bytes)`
-    
+
+### [COUNTED-STRING](https://github.com/heegaiximephoomeeghahyaiseekh/lisp-binary/wiki/Strings#counted-strings-pascal-style) and  [COUNTED-BUFFER](https://github.com/heegaiximephoomeeghahyaiseekh/lisp-binary/wiki/Strings#counted-strings-pascal-style)
+
+Synopsis:
+
+    (counted-string count-size-in-bytes &key (external-format :latin1))
+    (counted-buffer count-size-in-bytes)
+   
 These are like `COUNTED-ARRAYS`, but their elements are one byte long. Furthermore, a
 `COUNTED-STRING` will be encoded or decoded into a Lisp string according to its `EXTERNAL-FORMAT`.
     
@@ -67,20 +94,32 @@ Example:
     
                (defbinary foobar ()
                   (str "" :type (counted-string 2 :external-format :utf8)))
+
+### TERMINATED-STRING and TERMINATED-BUFFER
+
+Synopsis:
     
-### `(TERMINATED-STRING termination-length &key (terminator 0) (extenal-format :latin1))`
-### `(TERMINATED-BUFFER termination-length &key (terminator 0))`
+    (TERMINATED-STRING termination-length &key (terminator 0) (extenal-format :latin1))
+    (TERMINATED-BUFFER termination-length &key (terminator 0))
     
 Specifies a C-style terminated string. The `TERMINATOR` is an integer that will be en/decoded
 according to the field's `BYTE-ORDER`. As such, it is capable of being more than one byte long,
 so it can be used to specify multi-character terminators such as CRLF.
     
-### `(FIXED-LENGTH-STRING length &key (external-format :latin1))`
+### FIXED-LENGTH-STRING
+
+Synopsis:
+
+    (FIXED-LENGTH-STRING length &key (external-format :latin1))
     
 Specifies a string of fixed length. When writing, any excess space
 in the string will be padded with zeroes.
-    
-### `(MAGIC &key actual-type value)`
+
+### MAGIC numbers    
+
+Synopsis:
+
+    (MAGIC &key actual-type value)
     
 Specifies that a magic value will be read and written. The value will be
 read as type `ACTUAL-TYPE`.
@@ -92,7 +131,12 @@ A `BAD-MAGIC-VALUE` object contains the slots `BAD-VALUE` and `REQUIRED-VALUE`.
     
 The error can be ignored by invoking the `CL:CONTINUE` restart. 
 
-### `(CUSTOM &key reader writer (lisp-type t))`
+
+### CUSTOM
+
+Synopsis:
+
+    (CUSTOM &key reader writer (lisp-type t))
     
 Specifies a slot of type `LISP-TYPE` that will be read by the provided
 `READER` function and written with the provided `WRITER` function
@@ -138,16 +182,24 @@ Writing a `FILE-POSITION` is only a valid operation in the context of
 a DEFBINARY struct, where it actually writes nothing, but stores the
 current `CL:FILE-POSITION` on the stream in the slot defined with this
 type.
+
+### REGION-TAG
+
+Synopsis:
             
-### `(REGION-TAG &key base-pointer-name)`
+    (REGION-TAG &key base-pointer-name)
     
 Instead of writing the value of this slot, all `POINTER`s that have the same
 `REGION-TAG` name as this slot will be written out here, and the corresponding
 offsets will be updated. The file being written must be opened with
 `:DIRECTION :IO`. The `POINTER`s themselves will be written as offsets from
 whatever object has the `BASE-POINTER` named `BASE-POINTER-NAME`.
-    
-### `(POINTER &key pointer-type data-type base-pointer-name region-tag)`
+   
+### POINTER
+
+Synopsis:
+ 
+    (POINTER &key pointer-type data-type base-pointer-name region-tag)
     
 Specifies that the value is really a pointer to another value somewhere else
 in the file. When reading, if a `BASE-POINTER-NAME` is supplied and a base-pointer
@@ -204,7 +256,11 @@ Example:
                                                   :direction :io)
                               (write-binary input stream))))
     
-### `(BIT-FIELD &key raw-type member-types)`
+### BIT-FIELD
+
+Synopsis:
+
+    (BIT-FIELD &key raw-type member-types)
     
 Specifies that multiple values are to be OR'd into a single integer for serialization
 purposes. The name of a slot of this type must be specified as a list of names,

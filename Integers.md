@@ -3,7 +3,17 @@ Lisp-Binary supports reading and writing of `unsigned-byte` and `signed-byte` in
     (unsigned-byte <bits>)
     (signed-byte <bits> &key (signed-representation :twos-complement))
 
-The number of bits can be anything. Lisp-Binary will generate code that reads exactly that number of bits, using [special techniques](https://github.com/j3pic/lisp-binary/wiki/Encoding-and-Parsing-Bit-Strings) to accomplish this if the number of bits implies reading part of a byte. For extremely large numbers of bits, encoding and decoding may be slow, but this may depend on your Common Lisp implementation's bignum implementation.
+The number of bits can be anything. Lisp-Binary will generate code that reads exactly that number of bits, using [special techniques](https://github.com/j3pic/lisp-binary/wiki/Encoding-and-Parsing-Bit-Strings) to accomplish this if the number of bits implies reading part of a byte. For extremely large numbers of bits, encoding and decoding may be slow, but this may depend on your Common Lisp implementation's bignum implementation. The algorithms used for reading and writing are:
+
+Read:
+
+1. Read the bits as a byte array using `lisp-binary:read-bytes`.
+2. Encode these into a Lisp integer using shifting and masking.
+
+Write:
+
+1. Use shifting and masking to split a Lisp integer into a byte array.
+2. Write the bytes using `lisp-binary:write-bytes`.
 
 The `signed-byte` type has a `:signed-representation` argument that defaults to `:twos-complement`, the most common signed representation used in binary formats. `:ones-complement` is also supported.
 

@@ -258,6 +258,8 @@ Example:
     
 ### BIT-FIELD
 
+Main documentation: [Encoding and Parsing Bit Strings](https://github.com/j3pic/lisp-binary/wiki/Encoding-and-Parsing-Bit-Strings)
+
 Synopsis:
 
     (BIT-FIELD &key raw-type member-types)

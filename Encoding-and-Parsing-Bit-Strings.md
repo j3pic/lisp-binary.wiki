@@ -168,7 +168,7 @@ CL-USER> (flexi-streams:with-input-from-sequence (in #(#b10101111))
 (#(1) #(0) #(1) #(0))
 ```
 
-The less-primitive `READ-INTEGER` and `WRITE-INTEGER` methods combine reading with encoding:
+The less-primitive `READ-INTEGER` and `WRITE-INTEGER` methods combine reading and writing with decoding and encoding:
 
 ```common-lisp
 CL-USER> (flexi-streams:with-input-from-sequence (in #(#b10101111))
@@ -197,3 +197,13 @@ The `eight-three` struct could be defined in this alternative manner:
 ```
 
 The syntax presented at the beginning of this page is syntactic sugar for the `bit-field` type. The DEFBINARY macro groups sub-byte fields into `bit-field` members, generates a `bit-field` type descriptor, and then generates the reader and writer code.
+
+## The byte-alignedness of arrays
+
+Lisp-Binary relies on a heuristic when determining whether an array requires bit-by-bit I/O to handle. If the array's element type has a number of bits that are divisible by 8, then the array's length is assumed to be divisible by eight, while if the element type has a number of bits that are not divisible by 8, then we assume that the array's total length is not divisible by 8. Lisp-Binary doesn't attempt to do grouping with arrays.
+
+There are also rules for other things whose sizes might be expressed in non-whole-byte values. For example, the count integer
+of a `counted-string` and the length of the terminator in a `terminated-string` can be non-integer numbers of bytes long.
+
+If a field is represented by another DEFBINARY struct, that struct's definition is consulted to decide if a bit-stream is required
+to read this one. The logic is significantly dumber than the logic that groups `unsigned-byte` and `signed-byte` fields together, so don't expect grouping to happen if, for example, you have two DEFBINARY structs that are 12 bits each. You'll need a bit-stream to read or write that.

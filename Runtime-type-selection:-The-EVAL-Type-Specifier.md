@@ -7,7 +7,7 @@ The `EVAL` Type Specifier makes it possible to defer the decision of what type a
 
 If it's used outside of a `DEFBINARY` definition, then the `expression` will be evaluated using `EVAL` in the default environment used by `EVAL`.
 
-The `expression` must evaluate to a type expression, such as `(simple-array (terminated-string 1) 12)`.
+The `expression` must evaluate to a Lisp-Binary type designator, such as `(simple-array (terminated-string 1) 12)`.
 
 This type will then be used to decide how to read the datum. Lisp-Binary accomplishes this by:
 

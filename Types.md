@@ -27,6 +27,8 @@ and negative for signed. Example:
    
 ### Floating-point
 
+Main documentation: [Floating-point numbers](https://github.com/j3pic/lisp-binary/wiki/Floating-point-numbers.)
+
 Synopsis
 
     float

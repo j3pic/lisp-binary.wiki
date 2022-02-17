@@ -13,9 +13,9 @@ DEFBINARY structs can eliminate the need to write tedious shift-and-mask bit-twi
 bits out of larger integers (or for putting them into larger integers). For instance, suppose your data is
 represented as eight 3-bit values, for a total of 24 bits:
 
-   field name | one | two | three | four | five | six  | seven | eight|
-              +-----+-----+-------+------+------+------+-------+------+
-   start/end  | 0..2| 3..5|  6..8 | 9..11|12..14|15..17|18..20 |21..24| 
+    field name | one | two | three | four | five | six  | seven | eight|
+               +-----+-----+-------+------+------+------+-------+------+
+    start/end  | 0..2| 3..5|  6..8 | 9..11|12..14|15..17|18..20 |21..24| 
 
 This data can be represented by the following DEFBINARY struct:
 

@@ -1,3 +1,5 @@
+## Integer types
+
 Lisp-Binary supports reading and writing of `unsigned-byte` and `signed-byte` integer types. Their Lisp-Binary type designators are similar to their Common Lisp equivalents:
 
     (unsigned-byte <bits>)

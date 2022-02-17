@@ -64,7 +64,7 @@ NIL
 
 Here we see that the fields are in the wrong order compared to the specification. Bits 0..2 are
 the low-order bits of the 24-bit field, but the value with all zeroes is in the high-order position.
-Therefore, when you write DEFBINARY structs for fields such as these, you should write the high-order
+Therefore, when you write DEFBINARY structs for fields such as these in `:big-endian` structs, you should write the high-order
 fields first:
 
 ```common-lisp

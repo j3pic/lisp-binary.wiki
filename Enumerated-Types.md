@@ -33,3 +33,13 @@ In `DEFBINARY`:
     (defbinary speed-and-heading ()
        (speed 'slow :type speed)
        (direction 0.0 :type double-float))
+
+Enums can be used to specify the representation of booleans:
+
+    ;; 0 for false and 1 for true
+    (define-enum binary-boolean 1 ()
+       nil t)
+    ;; #xff for true and #xfe for false
+    (define-enum weird-boolean 1 ()
+       (nil #xfe)
+       (t #xff))

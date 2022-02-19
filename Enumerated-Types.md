@@ -1,8 +1,16 @@
-    (defmacro define-enum (name size (&key signed (byte-order :little-endian))
+    (defmacro define-enum (name size (&key signed 
+                                           (signed-representation :twos-complement)
+                                           (reader '#'read-integer)
+                                           (writer '#'write-integer)
+                                           (byte-order :little-endian))
                      &rest values)
 
 Defines an enumerated type. What this does is allow `LISP-BINARY` to automatically map between
 keywords and integer values that are expected to be found in a binary file. The SIZE is in bytes.
+
+By specifying alternative `:reader` and `:writer` functions that are compatible with
+`read-integer` and `write-integer`, it's also possible to use custom integer representations
+not built into the library.
 
 Example:
 

@@ -14,7 +14,7 @@ not built into the library.
 
 Example:
 
-    (define-enum speed 2
+    (define-enum speed 2 ()
        slow                 ;; Implicitly 0
        light-speed          ;; Implicitly 1
        (ridiculous-speed 5) ;; Explicit value

@@ -23,6 +23,18 @@ to floating point numbers, and this will be reflected when the number is decoded
 the same number back that you put in. Using rationals in memory only prevents the lower-precision hardware floats
 from introducing even more loss of precision.
 
+Here's an example of this phenomenon in action:
+
+```common-lisp
+LISP-BINARY-TEST> (with-open-binary-file (out "/tmp/wtf.bin" :direction :output)
+		    (write-binary-type 22/7 'octuple-float out))
+32
+LISP-BINARY-TEST> (with-open-binary-file (out "/tmp/wtf.bin" :direction :input)
+		    (read-binary-type 'octuple-float out))
+86764811216795659042036930840054034259385369935856288122043161670619721/27606985387162255149739023449108101809804435888681546220650096895197184
+32
+```
+
 ## Infinities
 
 The ANSI Common Lisp standard does not require implementations to support floating-point infinities. As a result, some implementations support them just as well as any other programming language, while others don't provide a way to represent infinity at all. 

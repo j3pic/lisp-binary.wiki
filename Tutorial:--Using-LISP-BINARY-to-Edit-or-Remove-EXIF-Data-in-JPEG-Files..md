@@ -67,7 +67,7 @@ The `magic` field uses the `magic` type:
     (magic :actual-type (unsigned-byte 8)
            :value #xff)
 
-What that does is tell Lisp-Binary to read an `(unsigned-byte 8)` (eg, an octet) and raise a condition
+What that does is tell Lisp-Binary to read an `(unsigned-byte 8)` (ie, an octet) and raise a condition
 of type `LISP-BINARY:BAD-MAGIC-VALUE` if the value is not `equal` to FF hex (255 decimal). In the event that this condition is raised, the restart `CONTINUE` will be defined so that you can ignore it, although I've found that when this exception gets thrown, it's a sign that the file isn't being read correctly.
 
 The `code` field is just an uninteresting byte (LISP-BINARY will read it with `read-integer`), and then we have the `length-or-restart-interval` field. For its `:type`, it has what looks like an `eval` statement, but if you look carefully, you'll see that the argument is not quoted. 

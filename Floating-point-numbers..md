@@ -15,7 +15,13 @@ formats, in addition to three varieties of IEEE 754 that are not directly suppor
 
 In the case of single and double-precision numbers on x86 hardware, LISP-BINARY reads them by putting their bit patterns in memory and then having the hardware interpret them. 
 
-In the case of non-hardware-supported floating-point formats (including single and double-precision on non-x86 hardware), LISP-BINARY decodes the bit patterns into RATIONAL numbers using arithmetic. This is much slower than the hardware route, but preserves the full precision of quad and octo floating point numbers.
+In the case of non-hardware-supported floating-point formats (including single and double-precision on non-x86 hardware), LISP-BINARY decodes the bit patterns into RATIONAL numbers using arithmetic. This is much slower than the hardware route, but preserves the full precision of quad and octo floating point numbers. 
+
+However, just because we use RATIONALs to represent these numbers in memory does not mean they are exact.
+Encoding a RATIONAL to floating point will subject it to the usual rounding errors that are inherent
+to floating point numbers, and this will be reflected when the number is decoded. You may not get exactly
+the same number back that you put in. Using rationals in memory only prevents the lower-precision hardware floats
+from introducing even more loss of precision.
 
 ## Infinities
 

@@ -26,11 +26,11 @@ from introducing even more loss of precision.
 Here's an example of this phenomenon in action:
 
 ```common-lisp
-LISP-BINARY-TEST> (with-open-binary-file (out "/tmp/wtf.bin" :direction :output)
+LISP-BINARY-TEST> (with-open-binary-file (out "/tmp/octo.bin" :direction :output)
 		    (write-binary-type 22/7 'octuple-float out))
 32
-LISP-BINARY-TEST> (with-open-binary-file (out "/tmp/wtf.bin" :direction :input)
-		    (read-binary-type 'octuple-float out))
+LISP-BINARY-TEST> (with-open-binary-file (in "/tmp/octo.bin" :direction :input)
+		    (read-binary-type 'octuple-float in))
 86764811216795659042036930840054034259385369935856288122043161670619721/27606985387162255149739023449108101809804435888681546220650096895197184
 32
 ```

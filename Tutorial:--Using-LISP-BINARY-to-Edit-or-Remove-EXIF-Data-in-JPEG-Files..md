@@ -1,6 +1,6 @@
 # Using LISP-BINARY to Edit or Remove EXIF Data in JPEG Files
 
-[Full Source Code](https://github.com/heegaiximephoomeeghahyaiseekh/lisp-binary/blob/master/exif.lisp)
+[Full Source Code](https://github.com/j3pic/lisp-binary/blob/master/exif.lisp)
 
 This tutorial is intended to show you how to use LISP-BINARY to build a program to remove EXIF metadata from JPEG files. EXIF metadata can contain various compromising pieces of information, such as the GPS coordinates where the picture was taken, and the make/model of the camera (or phone).
 
@@ -146,7 +146,7 @@ The simplest possible way to describe a JPEG segment is as follows:
 The above first reads a `jpeg-generic-tag` (defined above), then it either reads
 the contents or it doesn't depending on whether the tag's `length` field was `NIL`.
 
-You can try it at the REPL. [Here is the JPEG file I'll be using in these examples](https://github.com/heegaiximephoomeeghahyaiseekh/lisp-binary/raw/master/airfield.jpg): 
+You can try it at the REPL. [Here is the JPEG file I'll be using in these examples](https://github.com/j3pic/lisp-binary/raw/master/test/airfield.jpg): 
 
 ***`EXIF>`*** `(defparameter *stream* (open-binary #P"airfield.jpg"))`
 

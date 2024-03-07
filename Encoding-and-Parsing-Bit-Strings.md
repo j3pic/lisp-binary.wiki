@@ -17,6 +17,10 @@ represented as eight 3-bit values, for a total of 24 bits:
                +-----+-----+-------+------+------+------+-------+------+
     start/end  | 0..2| 3..5|  6..8 | 9..11|12..14|15..17|18..20 |21..24| 
 
+In the above chart, `0` is the least significant bit, and `24` is the most significant, in a 3-byte
+sequence that is meant to be read into a single integer and then the individual 3-bit fields would
+be shifted and masked out.
+
 This data can be represented by the following DEFBINARY struct:
 
 ```common-lisp

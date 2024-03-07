@@ -23,6 +23,45 @@ be shifted and masked out.
 
 This data can be represented by the following DEFBINARY struct:
 
+```
+CL-USER> (lisp-binary:defbinary eight-three (:byte-order :little-endian)
+  (one 0 :type (unsigned-byte 3))
+  (two 0 :type (unsigned-byte 3))
+  (three 0 :type (unsigned-byte 3))
+  (four 0 :type (unsigned-byte 3))
+  (five 0 :type (unsigned-byte 3))
+  (six 0 :type (unsigned-byte 3))
+  (seven 0 :type (unsigned-byte 3))
+  (eight 0 :type (unsigned-byte 3)))
+EIGHT-THREE
+CL-USER> (flexi-streams:with-output-to-sequence (out :element-type '(unsigned-byte 8))
+	   (lisp-binary:write-binary 
+	    (make-eight-three :one 0
+			      :two 1
+			      :three 2
+			      :four 3
+			      :five 4
+			      :six 5
+			      :seven 6
+			      :eight 7) out))
+			      
+#(136 198 250)
+
+(loop for n across #(136 198 250)
+	      do (format t "~8,'0b " n))
+10001000 11000110 11111010 
+```
+
+This shows that in `:little-endian` byte order, the first field goes in the least significant bit of the
+least significant byte, and the last field goes in the most significant bit of the most significant byte. So
+it matches the specification because the `one` field is represented by the low-order bits and the `eight`
+field is represented by the high-order bits.
+
+So when writing a DEFBINARY struct that splits bits out of little-endian integers, define the fields in
+the low-order bits first.
+
+`:big-endian` byte order behaves differently.
+
 ```common-lisp
 ;; FIXME: There is a bug in this definition. It is discussed below.
 (defbinary eight-three (:byte-order :big-endian)
@@ -92,44 +131,6 @@ The bit pattern generated this time is:
 
 ...which matches the specification.
 
-`:little-endian` byte order behaves differently:
-
-```
-CL-USER> (lisp-binary:defbinary eight-three (:byte-order :little-endian)
-  (one 0 :type (unsigned-byte 3))
-  (two 0 :type (unsigned-byte 3))
-  (three 0 :type (unsigned-byte 3))
-  (four 0 :type (unsigned-byte 3))
-  (five 0 :type (unsigned-byte 3))
-  (six 0 :type (unsigned-byte 3))
-  (seven 0 :type (unsigned-byte 3))
-  (eight 0 :type (unsigned-byte 3)))
-EIGHT-THREE
-CL-USER> (flexi-streams:with-output-to-sequence (out :element-type '(unsigned-byte 8))
-	   (lisp-binary:write-binary 
-	    (make-eight-three :one 0
-			      :two 1
-			      :three 2
-			      :four 3
-			      :five 4
-			      :six 5
-			      :seven 6
-			      :eight 7) out))
-			      
-#(136 198 250)
-
-(loop for n across #(136 198 250)
-	      do (format t "~8,'0b " n))
-10001000 11000110 11111010 
-```
-
-This shows that in `:little-endian` byte order, the first field goes in the least significant bit of the
-least significant byte, and the last field goes in the most significant bit of the most significant byte. So
-it matches the specification because the `one` field is represented by the low-order bits and the `eight`
-field is represented by the high-order bits.
-
-So when writing a DEFBINARY struct that splits bits out of little-endian integers, define the fields in
-the low-order bits first.
 
 ## Non-byte-aligned operation
 
